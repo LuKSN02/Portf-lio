@@ -1,17 +1,35 @@
 /* ───────────────────────────────────────────────
-   IDIOMA (PT / EN)
-   O HTML está em português. O inglês vem do dicionário abaixo e
-   volta ao português restaurando o texto original de cada elemento.
+   IDIOMA (PT / EN / ES / FR / JA)
+   O HTML está em português. Os outros idiomas vêm dos dicionários
+   abaixo e do i18n.js; o site volta ao português restaurando o texto original de cada elemento.
    ─────────────────────────────────────────────── */
 const EN={
+  'foot.d':"Web developer and Minecraft mod creator in S\u00e3o Paulo, Brazil. Real-time interfaces, 3D in the browser and tools for tabletop RPGs.",
+  'sk.mods.s':"Mods made with vibe coding",
+  'sk.mods':"Minecraft mods",
+  'hero.role':"Web developer and Minecraft mod creator \u00b7 S\u00e3o Paulo, Brazil",
+  'tools.h':"Work tools",
+  'tools.main':"Main tool",
+  'tools.laptop':"Laptop",
+  'tools.laptop.d':"It's where I write code, test it and do my everyday work.",
+  'tools.cpu':"Processor",
+  'tools.ram':"RAM",
+  'tools.gpu':"Graphics",
+  'tools.ai':"Vibe coding AI",
+  'tools.ai.d':"The artificial intelligence I build my projects with.",
+
+  'foot.made':"Vibe coded, no framework",
+  'hero.lead':"Interfaces that live at the intersection of technology, roleplay and data. I build with Firebase, Three.js and vibe coding, from dungeon to dashboard.",
+  'b.course.v':"Microcomputer Operator and Web Page Programmer (6 months)",
+  'b.course':"Course",
+  'about.course':"I took a 6-month course as a Microcomputer Operator and Web Page Programmer. Today I vibe code: I build my projects by programming with the help of AI.",
   'meta.title':'Lucas Neves — Web Developer',
   'meta.desc':'Portfolio of Lucas Neves, front-end developer based in São Paulo, Brazil. Real-time apps, tabletop RPG platforms and interfaces built with Firebase and Three.js.',
   'skip':'Skip to projects',
   'aria.home':'Lucas Neves, home','aria.nav':'Main','aria.stack':'Technologies','aria.foot':'Footer',
   'nav.projects':'Projects','nav.about':'About','nav.contact':'Contact',
   'status':'Available',
-  'hero.role':'Web developer · São Paulo, Brazil',
-  'hero.lead':'Interfaces that live at the intersection of technology, roleplay and data. I build with Firebase, Three.js and a lot of handcrafted code, from dungeon to dashboard.',
+  
   'hero.cta1':'View projects','hero.cta2':'Get in touch',
   'f.base':'Base','f.focus':'Focus','f.work':'Work',
   'v.base':'São Paulo, Brazil','v.stack':'Firebase, Three.js, vanilla JS',
@@ -40,8 +58,7 @@ const EN={
   'sk.game':'Virtual tabletops and RPG systems',
   'c.h':"Let's talk?",'c.sub':'Open to collaborations, freelance work and good ideas.',
   'copy':'Copy email','soon':'Coming soon',
-  'foot.d':'Web developer in São Paulo, Brazil. Real-time interfaces, 3D in the browser and tools for tabletop RPGs.',
-  'foot.top':'Back to top','foot.made':'Handmade, no framework',
+  'foot.top':'Back to top',
   'd20.aria':'Roll a d20',
   'n1':'live projects','n3':'Firebase services in use','n4':'frameworks, all vanilla JS',
   'badge.main':'Main project','role.label':'My role',
@@ -60,7 +77,7 @@ const RT={
     'd20.rmid':'Boa rolagem!',
     'd20.r20':'Crítico! Bora trabalhar juntos?',
     'copied':'Copiado','copyfail':'Copie manualmente','live':'Email copiado',
-    'lang.label':'Switch to English','lang.btn':'EN',
+    'lang.label':'Idioma',
     'theme.toLight':'Mudar para o tema claro','theme.toDark':'Mudar para o tema escuro','theme.toAmoled':'Mudar para o tema AMOLED'
   },
   en:{
@@ -72,10 +89,13 @@ const RT={
     'd20.rmid':'Nice roll!',
     'd20.r20':"Critical hit! Let's work together?",
     'copied':'Copied','copyfail':'Copy it manually','live':'Email copied',
-    'lang.label':'Mudar para português','lang.btn':'PT',
+    'lang.label':'Language',
     'theme.toLight':'Switch to light theme','theme.toDark':'Switch to dark theme','theme.toAmoled':'Switch to AMOLED theme'
   }
 };
+
+const DICT={en:EN,...MORE};
+Object.assign(RT,MORE_RT);
 
 const I18N=(function(){
   const els=[...document.querySelectorAll('[data-i18n]')];
@@ -89,18 +109,23 @@ const I18N=(function(){
 
   let lang='pt';
   function t(key){
-    if(lang==='en')return EN[key]??RT.en[key]??PT[key]??key;
-    return PT[key]??RT.pt[key]??key;
+    return DICT[lang]?.[key]??RT[lang]?.[key]??PT[key]??RT.pt[key]??key;
   }
   function apply(l){
     lang=l;
-    document.documentElement.lang=l==='en'?'en':'pt-BR';
-    els.forEach(el=>{el.textContent=l==='en'?(EN[el.dataset.i18n]??el.dataset.pt):el.dataset.pt});
-    attrs.forEach(o=>o.list.forEach(x=>o.el.setAttribute(x.a,l==='en'?(EN[x.k]??x.pt):x.pt)));
+    document.documentElement.lang=l==='pt'?'pt-BR':l;
+    els.forEach(el=>{el.textContent=DICT[l]?.[el.dataset.i18n]??el.dataset.pt});
+    attrs.forEach(o=>o.list.forEach(x=>o.el.setAttribute(x.a,DICT[l]?.[x.k]??x.pt)));
     document.title=t('meta.title');
     if(metaDesc)metaDesc.content=t('meta.desc');
     const btn=document.getElementById('lang');
-    if(btn){btn.textContent=t('lang.btn');btn.setAttribute('aria-label',t('lang.label'));btn.setAttribute('lang',l==='en'?'pt-BR':'en')}
+    if(btn){
+      const items=[...document.querySelectorAll('#lang-menu button')];
+      items.forEach(b=>b.toggleAttribute('aria-current',b.dataset.lang===l));
+      const now=items.find(b=>b.dataset.lang===l).textContent.trim();
+      document.getElementById('lang-now').textContent=now;
+      btn.setAttribute('aria-label',t('lang.label')+': '+now);
+    }
     document.dispatchEvent(new CustomEvent('langchange',{detail:l}));
   }
   function set(l){
@@ -108,19 +133,41 @@ const I18N=(function(){
     try{localStorage.setItem('lang',l)}catch(e){}
   }
 
-  // idioma inicial: ?lang= > escolha salva > idioma do navegador
+  // idioma inicial: ?lang= > escolha salva > idioma do navegador (senão, inglês)
+  const has=l=>l==='pt'||Object.prototype.hasOwnProperty.call(DICT,l);
   let start=null;
   try{start=new URLSearchParams(location.search).get('lang')}catch(e){}
-  if(start!=='pt'&&start!=='en'){
+  if(!has(start)){
     try{start=localStorage.getItem('lang')}catch(e){start=null}
   }
-  if(start!=='pt'&&start!=='en'){
-    start=((navigator.language||'pt').toLowerCase().indexOf('pt')===0)?'pt':'en';
+  if(!has(start)){
+    start=(navigator.language||'pt').slice(0,2).toLowerCase();
+    if(!has(start))start='en';
   }
-  if(start==='en')apply('en');
+  if(start!=='pt')apply(start);
 
   const btn=document.getElementById('lang');
-  if(btn)btn.addEventListener('click',()=>set(lang==='pt'?'en':'pt'));
+  const menu=document.getElementById('lang-menu');
+  if(btn&&menu){
+    const items=[...menu.querySelectorAll('button')];
+    const open=v=>{menu.hidden=!v;btn.setAttribute('aria-expanded',v)};
+    btn.addEventListener('click',()=>{
+      open(menu.hidden);
+      if(!menu.hidden)(menu.querySelector('[aria-current]')||items[0]).focus();
+    });
+    items.forEach(b=>b.addEventListener('click',()=>{set(b.dataset.lang);open(false);btn.focus()}));
+    const box=btn.parentElement;
+    box.addEventListener('keydown',e=>{
+      if(menu.hidden)return;
+      if(e.key==='Escape'){open(false);btn.focus();return}
+      const step={ArrowDown:1,ArrowUp:-1}[e.key];
+      if(!step)return;
+      e.preventDefault();
+      items[(items.indexOf(document.activeElement)+step+items.length)%items.length].focus();
+    });
+    addEventListener('pointerdown',e=>{if(!box.contains(e.target))open(false)});
+    box.addEventListener('focusout',e=>{if(e.relatedTarget&&!box.contains(e.relatedTarget))open(false)});
+  }
 
   return{t,get lang(){return lang}};
 })();
@@ -184,20 +231,6 @@ const t=I18N.t;
   addEventListener('scroll',()=>{if(!ticking){ticking=true;requestAnimationFrame(update)}},{passive:true});
   addEventListener('resize',update);
   update();
-})();
-
-/* ───────────────────────────────────────────────
-   BRILHO QUE SEGUE O MOUSE NOS PROJETOS
-   ─────────────────────────────────────────────── */
-(function(){
-  if(!matchMedia('(hover:hover)').matches)return;
-  document.querySelectorAll('.case').forEach(el=>{
-    el.addEventListener('pointermove',e=>{
-      const r=el.getBoundingClientRect();
-      el.style.setProperty('--mx',(e.clientX-r.left)+'px');
-      el.style.setProperty('--my',(e.clientY-r.top)+'px');
-    });
-  });
 })();
 
 /* ───────────────────────────────────────────────
@@ -330,7 +363,7 @@ const t=I18N.t;
 
     // número no centro
     if(shown!=null){
-      ctx.font='800 '+Math.round(R*0.95)+'px Syne, system-ui, sans-serif';
+      ctx.font='800 '+Math.round(R*0.95)+'px Archivo, system-ui, sans-serif';
       ctx.textAlign='center';ctx.textBaseline='middle';
       ctx.fillStyle=rolling?'rgba('+C.num+',.45)':(lastN===20?'rgb('+C.crit+')':'rgba('+C.num+',.92)');
       ctx.fillText(String(shown),cxp,cyp+R*0.04);
@@ -440,102 +473,6 @@ const t=I18N.t;
 })();
 
 /* ───────────────────────────────────────────────
-   PRÉVIA DOS PROJETOS
-   Desktop: um cartão segue o mouse com o print do projeto.
-   Celular/tablet: o print aparece dentro da linha.
-   Os prints ficam em images/ (ficha.jpg, gkio.jpg, nexus.jpg).
-   Sem o arquivo, o cartão mostra um placeholder com o nome do projeto.
-   ─────────────────────────────────────────────── */
-(function(){
-  const cases=[...document.querySelectorAll('.case[data-shot]')];
-  const peek=document.getElementById('peek');
-  if(!cases.length)return;
-
-  const status={};  // src -> true/false (carregou ou não)
-  function probe(src){
-    return new Promise(res=>{
-      if(src in status)return res(status[src]);
-      const im=new Image();
-      im.onload=()=>{status[src]=true;res(true)};
-      im.onerror=()=>{status[src]=false;res(false)};
-      im.src=src;
-    });
-  }
-
-  // prints dentro da linha (aparecem só em telas estreitas ou sem mouse; o CSS decide)
-  cases.forEach(el=>{
-    probe(el.dataset.shot).then(ok=>{
-      if(!ok)return;
-      const fig=document.createElement('span');
-      fig.className='case-shot ok';
-      const im=document.createElement('img');
-      im.src=el.dataset.shot;im.alt='';im.loading='lazy';im.decoding='async';
-      fig.appendChild(im);
-      el.insertBefore(fig,el.firstChild);
-    });
-  });
-
-  if(!peek)return;
-  const can=()=>matchMedia('(hover:hover) and (min-width:901px)').matches;
-  const img=peek.querySelector('img');
-  const iconBox=peek.querySelector('.peek-icon');
-  const nameEl=peek.querySelector('.peek-ph strong');
-  const urlEl=peek.querySelector('.peek-url');
-  const reduce=matchMedia('(prefers-reduced-motion:reduce)').matches;
-  let x=-999,y=-999,tx=-999,ty=-999,raf=0,active=null;
-
-  function place(){
-    const w=peek.offsetWidth||340,h=peek.offsetHeight||240;
-    let px=tx+26,py=ty+22;
-    if(px+w>innerWidth-16)px=tx-w-26;
-    if(py+h>innerHeight-16)py=innerHeight-h-16;
-    if(py<70)py=70;
-    return[px,py];
-  }
-  function tick(){
-    const[px,py]=place();
-    x+=(px-x)*(reduce?1:.2);y+=(py-y)*(reduce?1:.2);
-    peek.style.transform='translate3d('+x.toFixed(1)+'px,'+y.toFixed(1)+'px,0) scale('+(active?1:.96)+')';
-    if(active||Math.abs(px-x)>.5||Math.abs(py-y)>.5)raf=requestAnimationFrame(tick);else raf=0;
-  }
-  function kick(){if(!raf)raf=requestAnimationFrame(tick)}
-
-  function show(el,first){
-    if(!can())return;
-    active=el;
-    const u=new URL(el.href);
-    urlEl.textContent=(u.host+u.pathname).replace(/\/index\.html$/,'').replace(/\/$/,'');
-    nameEl.textContent=el.querySelector('h3').textContent;
-    const svg=el.querySelector('.case-icon svg');
-    iconBox.innerHTML=svg?svg.outerHTML:'';
-    const src=el.dataset.shot;
-    peek.classList.remove('has-img');
-    probe(src).then(ok=>{
-      if(active!==el)return;
-      if(ok){img.src=src;peek.classList.add('has-img')}
-    });
-    if(first){x=tx+26;y=ty+22}
-    peek.classList.add('on');
-    kick();
-  }
-  function hide(){active=null;peek.classList.remove('on');kick()}
-
-  cases.forEach(el=>{
-    el.addEventListener('pointerenter',e=>{tx=e.clientX;ty=e.clientY;show(el,!peek.classList.contains('on'))});
-    el.addEventListener('pointermove',e=>{tx=e.clientX;ty=e.clientY;kick()});
-    el.addEventListener('pointerleave',hide);
-    el.addEventListener('focus',()=>{
-      if(!el.matches(':focus-visible'))return;
-      const r=el.getBoundingClientRect();
-      tx=r.right-380;ty=r.top+r.height/2-100;
-      show(el,true);
-    });
-    el.addEventListener('blur',hide);
-  });
-  addEventListener('scroll',()=>{if(active)kick()},{passive:true});
-})();
-
-/* ───────────────────────────────────────────────
    REVELAÇÃO SUAVE DAS SEÇÕES
    Só títulos e blocos: rápida, uma vez, sem mexer nos projetos.
    ─────────────────────────────────────────────── */
@@ -543,7 +480,7 @@ const t=I18N.t;
   if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;
   if(!('IntersectionObserver' in window))return;
   const groups=[
-    ['.block-head',0],['.numbers div',1],['.about-text',0],['.skills',0],['.reach li',1]
+    ['.block-head',0],['.scene .case',0],['.about-text',0],['.skills',0],['.reach li',1]
   ];
   const items=[];
   groups.forEach(([sel,stagger])=>{
@@ -583,4 +520,122 @@ const t=I18N.t;
   }
   hero.addEventListener('pointermove',e=>{ex=e.clientX;ey=e.clientY;if(!raf)raf=requestAnimationFrame(apply)});
   hero.addEventListener('pointerleave',()=>{hero.style.removeProperty('--hx');hero.style.removeProperty('--hy')});
+})();
+
+/* ───────────────────────────────────────────────
+   PARALAXE: o fundo de cada cena rola mais devagar
+   ─────────────────────────────────────────────── */
+(function(){
+  if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;
+  const scenes=[...document.querySelectorAll('.scene')];
+  let raf=0;
+  function update(){
+    raf=0;
+    scenes.forEach(el=>{
+      const r=el.getBoundingClientRect();
+      if(r.bottom<0||r.top>innerHeight)return;
+      el.style.setProperty('--py',((r.top+r.height/2-innerHeight/2)*-.1).toFixed(1)+'px');
+    });
+  }
+  addEventListener('scroll',()=>{if(!raf)raf=requestAnimationFrame(update)},{passive:true});
+  update();
+})();
+
+/* ───────────────────────────────────────────────
+   NOME: passar o mouse "decodifica" para Luka;
+   ficando mais tempo, vira a cabeça 3D da skin do Minecraft.
+   Troque images/skin.png (o PNG da skin, 64×64) para usar a sua.
+   ─────────────────────────────────────────────── */
+(function(){
+  const h1=document.getElementById('nome');
+  if(!h1)return;
+  const spans=[...h1.querySelectorAll('span')];
+  const reduce=matchMedia('(prefers-reduced-motion:reduce)').matches;
+  const GLYPHS='<>{}[]/\\#$%&*+=01;';
+  h1.setAttribute('aria-label','Lucas Neves');
+  h1.tabIndex=0;
+
+  /* cabeça: um cubo em CSS, cada face recortada da skin (com a camada do chapéu) */
+  const head=document.createElement('b');
+  head.className='mc';head.setAttribute('aria-hidden','true');
+  const cube=document.createElement('i');head.appendChild(cube);
+  const FACES={front:[8,8],back:[24,8],right:[0,8],left:[16,8],top:[8,0],bottom:[16,0]};
+  const layers=[];
+  Object.keys(FACES).forEach(f=>[0,32].forEach(off=>{
+    const cv=document.createElement('canvas');cv.width=cv.height=8;
+    cv.className='f-'+f+(off?' hat':'');cube.appendChild(cv);
+    layers.push({cv,x:FACES[f][0]+off,y:FACES[f][1]});
+  }));
+  h1.appendChild(head);
+
+  function paint(skin){
+    layers.forEach(l=>{const g=l.cv.getContext('2d');g.clearRect(0,0,8,8);g.drawImage(skin,l.x,l.y,8,8,0,0,8,8)});
+  }
+  /* cabeça provisória, usada enquanto não houver images/skin.png */
+  function placeholder(){
+    const c=document.createElement('canvas');c.width=c.height=64;
+    const g=c.getContext('2d');
+    const box=(col,x,y,w,h)=>{g.fillStyle=col;g.fillRect(x,y,w,h)};
+    box('#3a2580',0,0,32,16);
+    box('#c99a7c',8,10,8,6);box('#c99a7c',0,12,8,4);box('#c99a7c',16,12,8,4);
+    box('#fff',9,12,2,1);box('#fff',13,12,2,1);box('#7b4fff',10,12,1,1);box('#7b4fff',13,12,1,1);
+    box('#8a5a48',11,14,2,1);
+    return c;
+  }
+  const img=new Image();
+  img.onload=()=>paint(img);
+  img.onerror=()=>paint(placeholder());
+  img.src='images/skin.png';
+
+  /* texto se recodificando */
+  let raf=0,timer=0,state=0;   // 0 nome, 1 Luka, 2 cabeça
+  function scramble(targets,done){
+    cancelAnimationFrame(raf);
+    const from=spans.map(s=>s.textContent);
+    const finish=()=>{spans.forEach((s,i)=>s.textContent=targets[i]);h1.classList.remove('coding');if(done)done()};
+    if(reduce)return finish();
+    h1.classList.add('coding');
+    const t0=performance.now(),DUR=600;
+    (function tick(now){
+      const p=Math.min(1,((now||t0)-t0)/DUR);
+      spans.forEach((s,i)=>{
+        const len=Math.round(from[i].length+(targets[i].length-from[i].length)*p);
+        let out='';
+        for(let k=0;k<len;k++)out+=p*1.3>(k+1)/(len+1)&&targets[i][k]?targets[i][k]:GLYPHS[Math.floor(Math.random()*GLYPHS.length)];
+        s.textContent=out;
+      });
+      if(p<1)raf=requestAnimationFrame(tick);else finish();
+    })();
+  }
+  function toName(){
+    clearTimeout(timer);state=0;
+    h1.classList.remove('is-head');
+    scramble(['Lucas','Neves'],()=>{h1.style.minHeight=''});
+  }
+  function toLuka(){
+    if(state)return;
+    state=1;
+    h1.style.minHeight=h1.offsetHeight+'px';   // a página não pula
+    scramble(['Luka',''],()=>{timer=setTimeout(toHead,1600)});
+  }
+  function toHead(){
+    state=2;
+    scramble(['####',''],()=>h1.classList.add('is-head'));
+  }
+
+  h1.addEventListener('pointerenter',e=>{if(e.pointerType!=='touch')toLuka()});
+  h1.addEventListener('pointerleave',e=>{if(e.pointerType!=='touch')toName()});
+  h1.addEventListener('focus',()=>{if(h1.matches(':focus-visible'))toLuka()});
+  h1.addEventListener('blur',toName);
+  /* no celular: toque liga, toque fora desliga */
+  h1.addEventListener('pointerup',e=>{if(e.pointerType==='touch')toLuka()});
+  addEventListener('pointerdown',e=>{if(state&&!h1.contains(e.target))toName()});
+  /* a cabeça olha para o mouse */
+  addEventListener('pointermove',e=>{
+    if(state!==2)return;
+    const r=h1.getBoundingClientRect();
+    const dx=(e.clientX-(r.left+r.width/2))/innerWidth,dy=(e.clientY-(r.top+r.height/2))/innerHeight;
+    cube.style.setProperty('--ry',(dx*140-25).toFixed(1)+'deg');
+    cube.style.setProperty('--rx',(-dy*90-15).toFixed(1)+'deg');
+  },{passive:true});
 })();
