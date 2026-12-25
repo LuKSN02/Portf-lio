@@ -693,3 +693,20 @@ html{scroll-padding-top:0}
 .case-icon.has-img img{width:100%;height:100%;object-fit:contain}
 .case[href*="F.I.C.H.A"] .case-icon img{image-rendering:pixelated}
 @media (min-width:901px) and (max-height:860px){.case .case-icon.has-img{width:3.5rem;height:3.5rem;margin-bottom:.4rem}}
+
+/* ── TRABALHO QUE JÁ FIZ ── */
+.works-h{text-align:center;margin-bottom:clamp(2rem,5vw,3.5rem)}
+.works{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1.25rem;text-align:center}
+.works li{display:flex}
+.work{--c:181,47,97;--btn:#b52f61;display:flex;flex-direction:column;width:100%;overflow:hidden;text-decoration:none;
+  background:var(--panel);border:1px solid rgba(var(--c),.4);border-radius:24px;box-shadow:0 30px 70px -40px rgba(var(--c),.8);
+  transition:border-color .2s}
+.work--velumi{--c:255,98,163;--btn:#c2246b}
+@media (hover:hover){.work:hover{border-color:rgb(var(--c))}}
+.work img{display:block;width:100%;height:auto;aspect-ratio:1200/630;object-fit:cover;background:rgba(var(--c),.15)}
+.work-body{display:flex;flex:1;flex-direction:column;align-items:center;padding:1.5rem}
+.work h3{font-family:var(--display);font-weight:900;font-size:clamp(1.8rem,3.5vw,2.4rem);line-height:1.05}
+.work p{color:var(--muted);margin:.6rem 0 1.25rem}
+.work-go{display:inline-flex;align-items:center;gap:.5rem;min-height:46px;margin-top:auto;padding:0 1.8rem;border-radius:100px;
+  background:var(--btn);color:#fff;font-weight:600;font-size:.95rem}
+@media (max-width:760px){.works{grid-template-columns:minmax(0,1fr)}}

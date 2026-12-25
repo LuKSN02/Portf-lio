@@ -1,6 +1,10 @@
 /* Traduções em espanhol, francês e japonês. */
 const MORE={
  "es": {
+  "work.h": "Trabajos que ya hice",
+  "work.open": "Ver sitio",
+  "work.nixy": "Portafolio de actriz de doblaje fan, artista y cosplayer.",
+  "work.velumi": "Portafolio con fandoblajes y arte digital.",
   "meta.title": "Lucas Neves — Desarrollador Web",
   "meta.desc": "Portafolio de Lucas Neves, desarrollador front-end en São Paulo, Brasil. Apps en tiempo real, plataformas de rol de mesa e interfaces con Firebase y Three.js.",
   "skip": "Saltar a los proyectos",
@@ -77,6 +81,10 @@ const MORE={
   "sk.mods.s": "Creación de mods con vibe coding"
  },
  "fr": {
+  "work.h": "Travaux que j’ai réalisés",
+  "work.open": "Voir le site",
+  "work.nixy": "Portfolio d’une comédienne de fandub, artiste et cosplayeuse.",
+  "work.velumi": "Portfolio de fandubs et d’art numérique.",
   "meta.title": "Lucas Neves — Développeur Web",
   "meta.desc": "Portfolio de Lucas Neves, développeur front-end à São Paulo, au Brésil. Applis en temps réel, plateformes de jeu de rôle et interfaces avec Firebase et Three.js.",
   "skip": "Aller aux projets",
@@ -153,6 +161,10 @@ const MORE={
   "sk.mods.s": "Création de mods en vibe coding"
  },
  "ja": {
+  "work.h": "これまでの仕事",
+  "work.open": "サイトを見る",
+  "work.nixy": "ファン声優・アーティスト・コスプレイヤーのポートフォリオ。",
+  "work.velumi": "ファン吹き替えとデジタルアートのポートフォリオ。",
   "meta.title": "Lucas Neves — Web開発者",
   "meta.desc": "ブラジル・サンパウロのフロントエンド開発者、Lucas Nevesのポートフォリオ。リアルタイムアプリ、TRPG向けプラットフォーム、FirebaseとThree.jsによるUI。",
   "skip": "プロジェクトへ移動",

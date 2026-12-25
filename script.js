@@ -4,6 +4,9 @@
    abaixo e do i18n.js; o site volta ao português restaurando o texto original de cada elemento.
    ─────────────────────────────────────────────── */
 const EN={
+  'work.h':"Work I've done",'work.open':'Visit site',
+  'work.nixy':'Portfolio of a fan voice actor, artist and cosplayer.',
+  'work.velumi':'Portfolio with fan dubs and digital art.',
   'foot.d':"Web developer and Minecraft mod creator in S\u00e3o Paulo, Brazil. Real-time interfaces, 3D in the browser and tools for tabletop RPGs.",
   'sk.mods.s':"Mods made with vibe coding",
   'sk.mods':"Minecraft mods",
@@ -480,7 +483,7 @@ const t=I18N.t;
   if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;
   if(!('IntersectionObserver' in window))return;
   const groups=[
-    ['.block-head',0],['.scene .case',0],['.about-text',0],['.skills',0],['.reach li',1]
+    ['.block-head',0],['.scene .case',0],['.works li',1],['.about-text',0],['.skills',0],['.reach li',1]
   ];
   const items=[];
   groups.forEach(([sel,stagger])=>{
